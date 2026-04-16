@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RideX — Vehicle Rental System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #13161e;
+    --card:     #1a1e28;
+    --border:   #252a38;
+    --accent:   #6c63ff;
+    --accent2:  #ff6b6b;
+    --accent3:  #43e97b;
+    --text:     #e8eaf0;
+    --muted:    #6b7280;
+    --car:      #6c63ff;
+    --bike:     #f59e0b;
+    --truck:    #10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+  /* ── HEADER ── */
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);background:rgba(13,15,20,.85)}
+  .logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px}
+  .logo span{color:var(--accent)}
+  .header-badge{font-size:11px;background:rgba(108,99,255,.15);color:var(--accent);border:1px solid rgba(108,99,255,.3);padding:4px 10px;border-radius:20px;font-weight:500}
+
+  /* ── LAYOUT ── */
+  .container{max-width:1200px;margin:0 auto;padding:36px 40px}
+  .hero{margin-bottom:36px}
+  .hero h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--muted);font-size:14px;font-weight:300}
+
+  /* ── TABS ── */
+  .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:32px;width:fit-content}
+  .tab{padding:9px 22px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+  .tab.active{background:var(--accent);color:#fff}
+  .tab:not(.active):hover{background:var(--border);color:var(--text)}
+
+  /* ── PANELS ── */
+  .panel{display:none;animation:fadeUp .3s ease}
+  .panel.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── GRID ── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+
+  /* ── CARDS ── */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;transition:border-color .2s}
+  .card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;color:var(--text)}
+
+  /* ── FORM ── */
+  .form-group{margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  input,select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+  input:focus,select:focus{border-color:var(--accent)}
+  select option{background:var(--surface)}
+
+  /* ── BUTTONS ── */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#5a52e0;transform:translateY(-1px)}
+  .btn-danger{background:rgba(255,107,107,.12);color:var(--accent2);border:1px solid rgba(255,107,107,.25)}
+  .btn-danger:hover{background:rgba(255,107,107,.2)}
+  .btn-success{background:rgba(67,233,123,.12);color:var(--accent3);border:1px solid rgba(67,233,123,.25)}
+  .btn-success:hover{background:rgba(67,233,123,.2)}
+  .btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
+
+  /* ── VEHICLE BADGE ── */
+  .type-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .badge-car{background:rgba(108,99,255,.15);color:#a89cff;border:1px solid rgba(108,99,255,.25)}
+  .badge-bike{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+  .badge-truck{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.25)}
+
+  /* ── VEHICLE CARD ── */
+  .v-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all .2s;position:relative;overflow:hidden}
+  .v-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .v-card.Car::before{background:var(--car)}
+  .v-card.Bike::before{background:var(--bike)}
+  .v-card.Truck::before{background:var(--truck)}
+  .v-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .v-icon{font-size:32px;margin-bottom:12px}
+  .v-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px}
+  .v-rate{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .v-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;margin-bottom:14px}
+  .v-status.available{background:rgba(67,233,123,.1);color:var(--accent3);border:1px solid rgba(67,233,123,.2)}
+  .v-status.rented{background:rgba(255,107,107,.1);color:var(--accent2);border:1px solid rgba(255,107,107,.2)}
+  .v-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ── STAT CHIPS ── */
+  .stats-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+  .stat-chip{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;flex:1;min-width:110px}
+  .stat-chip .val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+  .stat-chip .lbl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+  .stat-chip.c1 .val{color:var(--accent)}
+  .stat-chip.c2 .val{color:var(--bike)}
+  .stat-chip.c3 .val{color:var(--truck)}
+  .stat-chip.c4 .val{color:var(--accent3)}
+
+  /* ── BILL ── */
+  .bill{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:520px;margin:0 auto}
+  .bill-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .bill-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+  .bill-logo span{color:var(--accent)}
+  .bill-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:14px;border-bottom:1px solid var(--border)}
+  .bill-row:last-of-type{border:none}
+  .bill-row .key{color:var(--muted)}
+  .bill-row .val{font-weight:500}
+  .bill-total{display:flex;justify-content:space-between;align-items:center;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);border-radius:12px;padding:14px 18px;margin-top:18px}
+  .bill-total .key{font-family:'Syne',sans-serif;font-weight:700;font-size:15px}
+  .bill-total .val{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--accent)}
+  .no-bill{text-align:center;padding:40px 0;color:var(--muted);font-size:14px}
+  .bill-list{display:flex;flex-direction:column;gap:16px}
+
+  /* ── EMPTY ── */
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4}
+  .empty p{font-size:14px}
+
+  /* ── TOAST ── */
+  #toast{position:fixed;bottom:28px;right:28px;background:var(--accent);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;pointer-events:none}
+  #toast.show{transform:translateY(0);opacity:1}
+
+  /* ── RENT MODAL ── */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+  .modal-overlay.open{display:flex;animation:fadeUp .25s ease}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;width:360px;max-width:95vw}
+  .modal h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:22px}
+  .modal-actions{display:flex;gap:10px;margin-top:20px}
+
+  /* ── OOP INFO PANEL ── */
+  .oop-box{background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.2);border-radius:12px;padding:16px;margin-bottom:24px;font-size:12px;color:var(--muted);line-height:1.8}
+  .oop-box strong{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Ride<span>X</span></div>
+  <div class="header-badge">C++ OOP Demo — CO3</div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Vehicle <em>Rental</em> System</h1>
+    <p>Polymorphism demo — Base class Vehicle → Car, Bike, Truck with overridden calculateRent(km)</p>
+  </div>
+
+  <!-- OOP INFO -->
+  <div class="oop-box">
+    <strong>OOP Concept:</strong> &nbsp;
+    <code>Vehicle</code> (Base) → <code>Car</code>, <code>Bike</code>, <code>Truck</code> (Derived) &nbsp;|&nbsp;
+    <code>calculateRent(km)</code> overridden via <strong>virtual function / polymorphism</strong> &nbsp;|&nbsp;
+    Rates: Car ₹12/km · Bike ₹5/km · Truck ₹20/km
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('fleet')">🚗 Fleet</button>
+    <button class="tab" onclick="switchTab('add')">➕ Add Vehicle</button>
+    <button class="tab" onclick="switchTab('bills')">🧾 Bills</button>
+  </div>
+
+  <!-- ═══ FLEET PANEL ═══ -->
+  <div class="panel active" id="panel-fleet">
+    <div class="stats-row" id="statsRow"></div>
+    <div id="fleetGrid" class="grid3"></div>
+  </div>
+
+  <!-- ═══ ADD PANEL ═══ -->
+  <div class="panel" id="panel-add">
+    <div class="grid2">
+      <div class="card">
+        <h3>Add New Vehicle</h3>
+        <div class="form-group">
+          <label>Vehicle Type</label>
+          <select id="vType">
+            <option value="Car">Car — ₹12 / km</option>
+            <option value="Bike">Bike — ₹5 / km</option>
+            <option value="Truck">Truck — ₹20 / km</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Name / Model</label>
+          <input type="text" id="vName" placeholder="e.g. Swift Dzire, Royal Enfield"/>
+        </div>
+        <div class="form-group">
+          <label>Registration Number</label>
+          <input type="text" id="vReg" placeholder="e.g. PB10 AB 1234"/>
+        </div>
+        <button class="btn btn-primary" onclick="addVehicle()">Add to Fleet</button>
+      </div>
+
+      <div class="card">
+        <h3>Rate Card</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border-radius:12px;border:1px solid var(--border)">
+            <span style="font-size:28px">🚗</span>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Car</div>
+              <div style="color:var(--muted);font-size:12px">₹12 per km · Up to 5 passengers</div>
+            </div>
+            <div style="margin-left:auto;font-family:'Syne',sans-serif;color:var(--car);font-weight:800;font-size:18px">₹12</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border-radius:12px;border:1px solid var(--border)">
+            <span style="font-size:28px">🏍️</span>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Bike</div>
+              <div style="color:var(--muted);font-size:12px">₹5 per km · 1 passenger</div>
+            </div>
+            <div style="margin-left:auto;font-family:'Syne',sans-serif;color:var(--bike);font-weight:800;font-size:18px">₹5</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border-radius:12px;border:1px solid var(--border)">
+            <span style="font-size:28px">🚛</span>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Truck</div>
+              <div style="color:var(--muted);font-size:12px">₹20 per km · Heavy cargo</div>
+            </div>
+            <div style="margin-left:auto;font-family:'Syne',sans-serif;color:var(--truck);font-weight:800;font-size:18px">₹20</div>
+          </div>
+        </div>
+
+        <!-- C++ pseudo code -->
+        <div style="margin-top:20px;background:var(--bg);border-radius:10px;padding:14px;border:1px solid var(--border);font-family:'Courier New',monospace;font-size:11px;color:var(--muted);line-height:1.9">
+          <span style="color:#6c63ff">class</span> <span style="color:#43e97b">Vehicle</span> {<br/>
+          &nbsp;&nbsp;<span style="color:#6c63ff">virtual</span> <span style="color:#fbbf24">int</span> calculateRent(<span style="color:#fbbf24">int</span> km) = 0;<br/>
+          };<br/>
+          <span style="color:#6c63ff">class</span> <span style="color:#a89cff">Car</span> : <span style="color:#6c63ff">public</span> Vehicle {<br/>
+          &nbsp;&nbsp;<span style="color:#fbbf24">int</span> calculateRent(<span style="color:#fbbf24">int</span> km) { <span style="color:#6c63ff">return</span> km * <span style="color:#f87171">12</span>; }<br/>
+          };<br/>
+          <span style="color:#6c63ff">class</span> <span style="color:#fbbf24">Bike</span> : <span style="color:#6c63ff">public</span> Vehicle {<br/>
+          &nbsp;&nbsp;<span style="color:#fbbf24">int</span> calculateRent(<span style="color:#fbbf24">int</span> km) { <span style="color:#6c63ff">return</span> km * <span style="color:#f87171">5</span>; }<br/>
+          };<br/>
+          <span style="color:#6c63ff">class</span> <span style="color:#34d399">Truck</span> : <span style="color:#6c63ff">public</span> Vehicle {<br/>
+          &nbsp;&nbsp;<span style="color:#fbbf24">int</span> calculateRent(<span style="color:#fbbf24">int</span> km) { <span style="color:#6c63ff">return</span> km * <span style="color:#f87171">20</span>; }<br/>
+          };
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ BILLS PANEL ═══ -->
+  <div class="panel" id="panel-bills">
+    <div id="billList" class="bill-list">
+      <div class="no-bill">
+        <div style="font-size:40px;margin-bottom:10px;opacity:.3">🧾</div>
+        <p style="color:var(--muted)">No bills yet. Rent a vehicle from the Fleet tab.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RENT MODAL -->
+<div class="modal-overlay" id="rentModal">
+  <div class="modal">
+    <h3>Rent Vehicle</h3>
+    <p id="modalSubtitle">Enter customer details & km</p>
+    <div class="form-group">
+      <label>Customer Name</label>
+      <input type="text" id="rCustomer" placeholder="Enter customer name"/>
+    </div>
+    <div class="form-group">
+      <label>Distance (km)</label>
+      <input type="number" id="rKm" placeholder="e.g. 150" min="1"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="confirmRent()">Generate Bill</button>
+      <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  OOP: Vehicle class hierarchy (JS version)
+// ═══════════════════════════════════════════
+class Vehicle {
+  constructor(name, reg, type) {
+    this.id   = Date.now() + Math.random();
+    this.name = name;
+    this.reg  = reg;
+    this.type = type;
+    this.available = true;
+  }
+  calculateRent(km) { return 0; } // Base (pure virtual)
+  getIcon() { return '🚗'; }
+  getRate() { return 0; }
+}
+
+class Car extends Vehicle {
+  constructor(name, reg) { super(name, reg, 'Car'); }
+  calculateRent(km) { return km * 12; }  // Override
+  getIcon() { return '🚗'; }
+  getRate() { return 12; }
+}
+
+class Bike extends Vehicle {
+  constructor(name, reg) { super(name, reg, 'Bike'); }
+  calculateRent(km) { return km * 5; }   // Override
+  getIcon() { return '🏍️'; }
+  getRate() { return 5; }
+}
+
+class Truck extends Vehicle {
+  constructor(name, reg) { super(name, reg, 'Truck'); }
+  calculateRent(km) { return km * 20; }  // Override
+  getIcon() { return '🚛'; }
+  getRate() { return 20; }
+}
+
+// ═══════════════════════════════════════════
+//  App State
+// ═══════════════════════════════════════════
+let fleet  = [];
+let bills  = [];
+let activeRentId = null;
+
+// Seed some demo vehicles
+fleet.push(new Car('Swift Dzire','PB10 AB 1234'));
+fleet.push(new Bike('Royal Enfield','PB10 CD 5678'));
+fleet.push(new Truck('Tata Ace','PB10 EF 9012'));
+fleet.push(new Car('Honda City','PB10 GH 3456'));
+
+// ═══════════════════════════════════════════
+//  Tabs
+// ═══════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['fleet','add','bills'][i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name === 'fleet') renderFleet();
+  if(name === 'bills') renderBills();
+}
+
+// ═══════════════════════════════════════════
+//  Fleet Render
+// ═══════════════════════════════════════════
+function renderFleet() {
+  const total  = fleet.length;
+  const avail  = fleet.filter(v => v.available).length;
+  const rented = total - avail;
+  const earned = bills.reduce((s,b) => s + b.amount, 0);
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-chip c1"><div class="val">${total}</div><div class="lbl">Total Vehicles</div></div>
+    <div class="stat-chip c4"><div class="val">${avail}</div><div class="lbl">Available</div></div>
+    <div class="stat-chip c2"><div class="val">${rented}</div><div class="lbl">Rented Out</div></div>
+    <div class="stat-chip c3"><div class="val">₹${earned.toLocaleString()}</div><div class="lbl">Total Earned</div></div>
+  `;
+
+  if(!fleet.length) {
+    document.getElementById('fleetGrid').innerHTML = `
+      <div class="empty"><div class="empty-icon">🚗</div><p>No vehicles yet. Add one!</p></div>`;
+    return;
+  }
+
+  document.getElementById('fleetGrid').innerHTML = fleet.map(v => `
+    <div class="v-card ${v.type}">
+      <div class="v-icon">${v.getIcon()}</div>
+      <div class="v-name">${v.name}</div>
+      <div class="v-rate"><span class="type-badge badge-${v.type.toLowerCase()}">${v.type}</span> &nbsp;₹${v.getRate()}/km · ${v.reg}</div>
+      <div class="v-status ${v.available ? 'available':'rented'}">
+        ${v.available ? '● Available' : '● Rented'}
+      </div>
+      <div class="v-actions">
+        ${v.available
+          ? `<button class="btn btn-success btn-sm" onclick="openRentModal('${v.id}')">Rent</button>`
+          : `<button class="btn btn-danger btn-sm" onclick="returnVehicle('${v.id}')">Return</button>`}
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)" onclick="removeVehicle('${v.id}')">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════
+//  Add Vehicle
+// ═══════════════════════════════════════════
+function addVehicle() {
+  const type = document.getElementById('vType').value;
+  const name = document.getElementById('vName').value.trim();
+  const reg  = document.getElementById('vReg').value.trim();
+  if(!name || !reg) { toast('Please fill all fields!'); return; }
+  let v;
+  if(type === 'Car')   v = new Car(name, reg);
+  if(type === 'Bike')  v = new Bike(name, reg);
+  if(type === 'Truck') v = new Truck(name, reg);
+  fleet.push(v);
+  document.getElementById('vName').value='';
+  document.getElementById('vReg').value='';
+  toast(`✅ ${name} added to fleet`);
+  switchTab('fleet');
+}
+
+// ═══════════════════════════════════════════
+//  Remove Vehicle
+// ═══════════════════════════════════════════
+function removeVehicle(id) {
+  fleet = fleet.filter(v => String(v.id) !== String(id));
+  renderFleet();
+  toast('Vehicle removed');
+}
+
+// ═══════════════════════════════════════════
+//  Rent Modal
+// ═══════════════════════════════════════════
+function openRentModal(id) {
+  activeRentId = id;
+  const v = fleet.find(v => String(v.id) === String(id));
+  document.getElementById('modalSubtitle').textContent =
+    `${v.getIcon()} ${v.name} · ${v.reg} · ₹${v.getRate()}/km`;
+  document.getElementById('rCustomer').value='';
+  document.getElementById('rKm').value='';
+  document.getElementById('rentModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('rentModal').classList.remove('open');
+  activeRentId = null;
+}
+
+function confirmRent() {
+  const customer = document.getElementById('rCustomer').value.trim();
+  const km       = parseInt(document.getElementById('rKm').value);
+  if(!customer)     { toast('Enter customer name'); return; }
+  if(!km || km < 1) { toast('Enter valid distance'); return; }
+
+  const v = fleet.find(v => String(v.id) === String(activeRentId));
+  if(!v) return;
+
+  // Polymorphic call — calculateRent overridden per type
+  const amount = v.calculateRent(km);
+  v.available = false;
+
+  const bill = {
+    id: Date.now(),
+    vehicle: v.name,
+    reg: v.reg,
+    type: v.type,
+    icon: v.getIcon(),
+    customer,
+    km,
+    rate: v.getRate(),
+    amount,
+    date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+  };
+  bills.unshift(bill);
+  closeModal();
+  toast(`🧾 Bill generated — ₹${amount.toLocaleString()}`);
+  renderFleet();
+}
+
+// ═══════════════════════════════════════════
+//  Return Vehicle
+// ═══════════════════════════════════════════
+function returnVehicle(id) {
+  const v = fleet.find(v => String(v.id) === String(id));
+  if(v){ v.available = true; renderFleet(); toast(`${v.name} returned`); }
+}
+
+// ═══════════════════════════════════════════
+//  Bills Render
+// ═══════════════════════════════════════════
+function renderBills() {
+  if(!bills.length) {
+    document.getElementById('billList').innerHTML = `
+      <div class="no-bill">
+        <div style="font-size:40px;margin-bottom:10px;opacity:.3">🧾</div>
+        <p style="color:var(--muted)">No bills yet. Rent a vehicle from the Fleet tab.</p>
+      </div>`;
+    return;
+  }
+  document.getElementById('billList').innerHTML = bills.map(b => `
+    <div class="bill">
+      <div class="bill-header">
+        <div>
+          <div class="bill-logo">Ride<span>X</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">${b.date} · Invoice #${b.id.toString().slice(-5)}</div>
+        </div>
+        <div class="type-badge badge-${b.type.toLowerCase()}">${b.icon} ${b.type}</div>
+      </div>
+      <div class="bill-row"><span class="key">Customer</span><span class="val">${b.customer}</span></div>
+      <div class="bill-row"><span class="key">Vehicle</span><span class="val">${b.vehicle}</span></div>
+      <div class="bill-row"><span class="key">Reg. No.</span><span class="val">${b.reg}</span></div>
+      <div class="bill-row"><span class="key">Distance</span><span class="val">${b.km} km</span></div>
+      <div class="bill-row"><span class="key">Rate</span><span class="val">₹${b.rate} / km</span></div>
+      <div class="bill-row"><span class="key">Formula</span><span class="val" style="color:var(--accent);font-size:12px">${b.km} km × ₹${b.rate} = ₹${b.amount.toLocaleString()}</span></div>
+      <div class="bill-total">
+        <span class="key">Total Rent</span>
+        <span class="val">₹${b.amount.toLocaleString()}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════
+//  Toast
+// ═══════════════════════════════════════════
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// Click outside modal to close
+document.getElementById('rentModal').addEventListener('click', e => {
+  if(e.target === e.currentTarget) closeModal();
+});
+
+// Initial render
+renderFleet();
+</script>
+</body>
+</html>
